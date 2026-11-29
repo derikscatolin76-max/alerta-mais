@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#777873">
+  <title>ALERTA+</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Leaflet: biblioteca do mapa real (OpenStreetMap). Precisa de internet. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main class="phone-page" id="app">
+    <!-- TELA DE LOGIN / CADASTRO / RECUPERAÇÃO (código original do amigo; só foi adicionado este invólucro) -->
+    <div class="screen screen-auth" id="screen-auth">
+    <section class="hero" aria-label="ALERTA+">
+      <button class="back-button" id="back-button" type="button" aria-label="Voltar" title="Voltar" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+      </button>
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="cone.png" alt="Cone de trânsito">
+        </div>
+        <div>
+          <h1>ALERTA+</h1>
+          <p>O caminho fica melhor com você</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="form-wrap">
+        <p class="eyebrow" id="eyebrow">BEM-VINDO DE VOLTA</p>
+        <h2 id="heading">Acesse sua conta</h2>
+        <p class="subtitle" id="subtitle">Entre para ajudar a construir caminhos mais seguros.</p>
+
+        <form id="auth-form" novalidate>
+          <div class="field" id="name-field" hidden>
+            <label for="name">Nome completo</label>
+            <input id="name" name="name" type="text" placeholder="Seu nome" autocomplete="name">
+            <small class="error" id="name-error"></small>
+          </div>
+
+          <div class="field">
+            <label for="email">E-mail ou telefone</label>
+            <input id="email" name="email" type="text" placeholder="seu@email.com" autocomplete="username">
+            <small class="error" id="email-error"></small>
+          </div>
+
+          <div class="field" id="password-field">
+            <label for="password">Senha</label>
+            <div class="password-wrap">
+              <input id="password" name="password" type="password" placeholder="Sua senha"
+                autocomplete="current-password">
+              <button class="toggle-password" type="button" aria-label="Mostrar senha" title="Mostrar senha">◉</button>
+            </div>
+            <small class="error" id="password-error"></small>
+          </div>
+
+          <div class="forgot-row" id="forgot-row">
+            <button type="button" class="text-button" id="forgot-button">Esqueci minha senha</button>
+          </div>
+
+          <button class="submit-button" id="submit-button" type="submit">
+            <span id="submit-label">Entrar</span><span class="arrow" aria-hidden="true">→</span>
+          </button>
+          <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="switch-line" id="switch-line">
+          Ainda não tem uma conta?
+          <button type="button" class="text-button" id="switch-button">Cadastre-se</button>
+        </p>
+      </div>
+    </section>
+    </div>
+
+    <!-- =====================================================================
+         NOVAS TELAS. Cada <section class="screen"> é uma tela; o script.js
+         mostra uma por vez (função showScreen). Botões com data-go="nome"
+         levam para a tela "screen-nome".
+         ===================================================================== -->
+
+    <!-- Ícones reutilizáveis: <svg class="icon"><use href="#i-nome"/></svg> -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6M9 12h10"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 6 13 4h-2L9.5 6H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-location" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15M15 6v15"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6ZM9 12l2 2 4-5"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+    </defs></svg>
+
+    <!-- PERMISSÕES (passos 2 e 3 do cadastro). A mesma tela serve para câmera e
+         localização: o script.js troca os textos (objeto PERMS). -->
+    <section class="screen" id="screen-permission" hidden aria-label="Permissões">
+      <header class="topbar">
+        <button class="icon-button" type="button" id="perm-back" aria-label="Voltar"><svg class="icon" width="24" height="24"><use href="#i-back"/></svg></button>
+        <h1>Criar conta</h1><span></span>
+      </header>
+      <div class="screen-scroll page-content center">
+        <div class="step-row"><span>Permissões</span><b id="perm-step"></b></div>
+        <div class="progress"><i id="perm-bar"></i></div>
+        <div class="perm-visual"><div class="perm-icon"><svg class="icon" width="42" height="42"><use id="perm-icon" href="#i-camera"/></svg></div></div>
+        <h2 id="perm-title"></h2>
+        <p class="muted" id="perm-text"></p>
+        <div class="privacy-note"><svg class="icon" width="22" height="22"><use href="#i-shield"/></svg><span><b>Sua privacidade importa</b>Usaremos este acesso somente quando você solicitar.</span></div>
+      </div>
+      <div class="actions col">
+        <button class="btn btn--primary" type="button" id="perm-allow"></button>
+        <button class="text-link" type="button" id="perm-skip">Agora não</button>
+      </div>
+    </section>
+
+    <!-- HOME (aba "Denúncia"): botão grande que abre a câmera + menu lateral -->
+    <section class="screen screen-home" id="screen-home" hidden aria-label="Denúncia">
+      <header class="float-header">
+        <button class="icon-button" type="button" data-open-menu aria-label="Abrir menu"><svg class="icon" width="24" height="24"><use href="#i-menu"/></svg></button>
+        <strong class="section-title">Denúncia</strong>
+        <button class="avatar" type="button" data-open-menu aria-label="Abrir menu da conta" data-user-initial>R</button>
+      </header>
+      <div class="capture-area">
+        <button class="giant-camera" id="home-camera" type="button">
+          <span class="giant-icon"><svg class="icon" width="58" height="58"><use href="#i-camera"/></svg></span>
+          <strong>Tirar uma foto</strong>
+          <small>Toque para registrar uma ocorrência</small>
+        </button>
+      </div>
+      <div class="home-sheet">
+        <div class="sheet-handle"></div>
+        <span class="eyebrow">Olá, <span data-user-first>Rafael</span></span>
+        <h2>O que aconteceu?</h2>
+        <p class="muted">Fotografe a situação para iniciar sua denúncia.</p>
+      </div>
+    </section>
+
+    <!-- CÂMERA AO VIVO: usa a câmera do aparelho (getUserMedia). O vídeo aparece em
+         #camera-video; ao fotografar, a imagem congela em #camera-still. -->
+    <section class="screen screen-camera" id="screen-camera" hidden aria-label="Câmera">
+      <div class="viewfinder">
+        <video id="camera-video" autoplay playsinline muted></video>
+        <img id="camera-still" alt="Foto capturada" hidden>
+        <canvas id="camera-canvas" hidden></canvas>
+        <div class="cam-top"><span>Prévia da câmera</span><span class="live" id="camera-live"><i></i> AO VIVO</span></div>
+        <div class="cam-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <!-- Mensagem de erro (permissão negada, sem câmera, sem https...) -->
+        <div class="cam-message" id="camera-message" hidden>
+          <p id="camera-message-text"></p>
+          <button class="btn btn--primary" type="button" id="camera-retry">Tentar de novo</button>
+          <button class="btn btn--secondary" type="button" id="camera-system">Usar a câmera do aparelho</button>
+        </div>
+        <div class="cam-bottom">
+          <div class="shutter-ring"><button id="shutter" type="button" aria-label="Tirar foto"></button></div>
+          <small id="camera-caption">Toque no botão para fotografar</small>
+        </div>
+      </div>
+      <div class="cam-actions">
+        <button class="btn btn--secondary" type="button" id="camera-back">Voltar</button>
+        <button class="btn btn--primary" type="button" id="camera-continue">Continuar</button>
+      </div>
+    </section>
+    <!-- Plano B: abre a câmera nativa do celular quando o navegador não libera a câmera ao vivo -->
+    <input id="photo-fallback" type="file" accept="image/*" capture="environment" hidden>
+
+    <!-- FORMULÁRIO "Reportar alerta" -->
+    <section class="screen" id="screen-alert-form" hidden aria-label="Reportar alerta">
+      <header class="topbar">
+        <button class="icon-button" type="button" data-go="camera" aria-label="Voltar"><svg class="icon" width="24" height="24"><use href="#i-back"/></svg></button>
+        <h1>Reportar alerta</h1><span></span>
+      </header>
+      <div class="screen-scroll form-content">
+        <div class="photo-tray"><div id="tray-photos"></div>
+          <button type="button" id="tray-add" data-go="camera"><svg class="icon" width="30" height="30"><use href="#i-plus"/></svg><span>Outra foto</span></button>
+        </div>
+        <div class="location-chip"><svg class="icon" width="17" height="17"><use href="#i-location"/></svg> Localização atual</div>
+        <h3 class="form-title">Tipo de ocorrência</h3>
+        <div class="chips" id="chips" role="radiogroup" aria-label="Tipo de ocorrência">
+          <button type="button" role="radio" aria-checked="false" data-type="Congestionamento"><span>🚗</span>Congestionamento</button>
+          <button type="button" role="radio" aria-checked="false" data-type="Perigo na via"><span>⚠</span>Perigo na via</button>
+          <button type="button" role="radio" aria-checked="false" data-type="Acidente"><span>🚙</span>Acidente</button>
+          <button type="button" role="radio" aria-checked="false" data-type="Blitz policial"><span>👮</span>Blitz policial</button>
+          <button type="button" role="radio" aria-checked="false" data-type="Alagamento"><span>🌊</span>Alagamento</button>
+          <button type="button" role="radio" aria-checked="false" data-type="Interdição"><span>⛔</span>Interdição</button>
+          <button type="button" role="radio" aria-checked="false" data-type="Obras"><span>🚧</span>Obras</button>
+          <button type="button" role="radio" aria-checked="false" data-type="Radar"><span>📷</span>Radar</button>
+        </div>
+        <small class="error" id="category-error"></small>
+        <div class="certainty">
+          <h3>Você tem certeza?</h3>
+          <div>
+            <button type="button" class="active" data-certainty="Confirmado"><svg class="icon" width="18" height="18"><use href="#i-check"/></svg> Confirmado</button>
+            <button type="button" data-certainty="Possível">? Possível</button>
+          </div>
+          <p>Não tem certeza? Marque “Possível” — outro usuário poderá validar.</p>
+        </div>
+        <div class="desc-box">
+          <label for="alert-text">Descrição <small>(opcional)</small></label>
+          <textarea id="alert-text" maxlength="200" placeholder="Ex.: árvore caída bloqueando toda a pista..."></textarea>
+          <i id="alert-count">0/200</i>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn--secondary" type="button" id="alert-cancel">Cancelar</button>
+        <button class="btn btn--primary" type="button" id="alert-send">Reportar</button>
+      </div>
+    </section>
+
+    <!-- OBRIGADO -->
+    <section class="screen screen-thanks" id="screen-thanks" hidden aria-label="Ocorrência enviada">
+      <div class="success-art"><span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
+        <div class="success-circle"><svg class="icon" width="54" height="54"><use href="#i-check"/></svg></div></div>
+      <span class="eyebrow">Ocorrência enviada</span>
+      <h1>Obrigado por ajudar!</h1>
+      <p class="muted">Seu alerta já está disponível. Com a sua colaboração, todos chegam mais seguros.</p>
+      <div class="impact"><img src="cone.png" alt=""><span><b>Você fez a diferença</b><small>Informação compartilhada é caminho protegido.</small></span></div>
+      <button class="btn btn--primary wide" type="button" data-go="home">Voltar para o início</button>
+    </section>
+
+    <!-- MAPA (ilustrativo, sem back-end). Tudo é SVG para escalar junto em qualquer tela. -->
+    <section class="screen screen-map" id="screen-map" hidden aria-label="Mapa perto de você">
+      <!-- Mapa real (preenchido pelo Leaflet no script.js). Fica por cima do mapa desenhado abaixo. -->
+      <div class="live-map" id="live-map"></div>
+      <svg class="map-svg" viewBox="0 0 390 780" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa ilustrativo com ocorrências próximas">
+        <rect width="390" height="780" fill="#e4e4df"/>
+        <path d="M290 170q40-35 90-5v75q-50 25-95 0z" fill="#c9dfbd"/><text x="335" y="212" class="mlabel">Praça das Flores</text>
+        <path d="M-10 520q55-35 85 5 15 55-25 95-50 15-60-20z" fill="#c9dfbd"/>
+        <path d="M320 330q50-10 80 25v60q-50 15-80-15z" fill="#83c8ee"/><rect x="60" y="560" width="46" height="140" rx="22" fill="#83c8ee"/>
+        <rect x="60" y="150" width="70" height="44" rx="3" class="blk" transform="rotate(-17 95 172)"/>
+        <rect x="290" y="420" width="82" height="50" rx="3" class="blk" transform="rotate(15 330 445)"/>
+        <rect x="250" y="560" width="90" height="46" rx="3" class="blk" transform="rotate(32 295 583)"/>
+        <defs><path id="r1" d="M-20 262 410 182"/><path id="r2" d="M40 190 370 560"/><path id="r3" d="M120 40 205 760"/>
+          <path id="s1" d="M300 120 330 420"/><path id="s2" d="M-10 500 400 460"/><path id="s3" d="M230 520 330 700"/><path id="s4" d="M-10 640 250 780"/></defs>
+        <g class="e1"><use href="#r1"/><use href="#r2"/><use href="#r3"/></g><g class="e2"><use href="#s1"/><use href="#s2"/><use href="#s3"/><use href="#s4"/></g>
+        <g class="c1"><use href="#r1"/><use href="#r2"/><use href="#r3"/></g><g class="c2"><use href="#s1"/><use href="#s2"/><use href="#s3"/><use href="#s4"/></g>
+        <text class="mlabel" x="150" y="226" transform="rotate(-10.5 150 226)">Av. Central</text>
+        <text class="mlabel" x="236" y="400" transform="rotate(48 236 400)">Rua das Flores</text>
+        <!-- Marcadores: tocar mostra o nome da ocorrência -->
+        <g class="marker" tabindex="0" role="button" aria-label="Alagamento na Avenida Central" data-info="Alagamento · Avenida Central" transform="translate(130 234)"><path d="M0 0C-10-12-14-20-14-26a14 14 0 1 1 28 0c0 6-4 14-14 26z" fill="#3185dc"/><circle cy="-26" r="4.5" fill="#fff"/></g>
+        <g class="marker" tabindex="0" role="button" aria-label="Reforma na Rua das Flores" data-info="Reforma · Rua das Flores" transform="translate(268 446)"><path d="M0 0C-10-12-14-20-14-26a14 14 0 1 1 28 0c0 6-4 14-14 26z" fill="#ffdc19"/><circle cy="-26" r="4.5" fill="#766600"/></g>
+        <g id="user-pin" transform="translate(185 330)"><circle class="ring" r="22" fill="#ffdc1966"/><circle r="12" fill="#ffdc19" stroke="#fff" stroke-width="3"/><circle r="3.5" fill="#17202b"/></g>
+      </svg>
+      <header class="float-header">
+        <button class="icon-button" type="button" data-open-menu aria-label="Abrir menu"><svg class="icon" width="24" height="24"><use href="#i-menu"/></svg></button>
+        <strong class="section-title">Mapa</strong>
+        <button class="avatar" type="button" data-open-menu aria-label="Abrir menu da conta" data-user-initial>R</button>
+      </header>
+      <button class="locate" id="locate" type="button" aria-label="Minha localização"><svg class="icon" width="24" height="24"><use href="#i-location"/></svg></button>
+      <div class="map-info" id="map-info" role="status" hidden></div>
+      <div class="legend">
+        <b>Tipos de ocorrência</b><small>Identifique os alertas no mapa</small>
+        <div><span><i style="background:#3185dc"></i>Alagamento</span><span><i style="background:#e24a4a"></i>Acidente</span><span><i style="background:#ffdc19"></i>Reformas</span></div>
+      </div>
+    </section>
+
+    <!-- MINHA CONTA (perfil) -->
+    <section class="screen screen-soft" id="screen-profile" hidden aria-label="Meu perfil">
+      <header class="topbar">
+        <button class="icon-button" type="button" data-go="home" aria-label="Voltar"><svg class="icon" width="24" height="24"><use href="#i-back"/></svg></button>
+        <h1>Meu perfil</h1><span></span>
+      </header>
+      <div class="screen-scroll profile-content">
+        <div class="photo-wrap">
+          <div class="photo-ring"><span class="pfallback" data-user-initial>R</span>
+            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=85" alt="Foto de perfil" onerror="this.remove()"></div>
+          <span class="photo-status"><svg class="icon" width="17" height="17"><use href="#i-check"/></svg></span>
+        </div>
+        <div class="profile-head"><span class="eyebrow">Minha conta</span><h1 data-user-name>Rafael Souza</h1><p>Membro da comunidade Alerta+</p></div>
+        <div class="details">
+          <div><span>E-mail</span><b data-user-email>rafael@email.com</b></div>
+          <div><span>Telefone</span><b data-user-phone>(11) 99999-0000</b></div>
+          <div><span>Localização</span><b>São Paulo, SP</b></div>
+        </div>
+        <button class="btn btn--primary wide to-bottom" type="button" data-go="my-reports">Minhas Denúncias <svg class="icon" width="19" height="19"><use href="#i-chevron"/></svg></button>
+      </div>
+    </section>
+
+    <!-- MINHAS DENÚNCIAS (lista montada pelo JS a partir do array "reports") -->
+    <section class="screen screen-soft" id="screen-my-reports" hidden aria-label="Minhas denúncias">
+      <header class="topbar">
+        <button class="icon-button" type="button" data-go="profile" aria-label="Voltar"><svg class="icon" width="24" height="24"><use href="#i-back"/></svg></button>
+        <h1>Minhas Denúncias</h1><span></span>
+      </header>
+      <div class="screen-scroll reports-content">
+        <span class="eyebrow">Seu histórico</span><h2 class="big">Denúncias realizadas</h2>
+        <p class="muted">Acompanhe e gerencie os alertas que você enviou.</p>
+        <div class="rlist" id="reports-list"></div>
+        <div class="empty" id="reports-empty" hidden><div><svg class="icon" width="30" height="30"><use href="#i-check"/></svg></div><h2>Nenhuma denúncia por aqui</h2><p class="muted">As denúncias que você enviar aparecerão nesta página.</p></div>
+      </div>
+    </section>
+
+    <!-- DETALHES DA DENÚNCIA (preenchida pelo JS) -->
+    <section class="screen screen-soft" id="screen-report-detail" hidden aria-label="Detalhes da denúncia">
+      <header class="topbar">
+        <button class="icon-button" type="button" data-go="my-reports" aria-label="Voltar"><svg class="icon" width="24" height="24"><use href="#i-back"/></svg></button>
+        <h1>Detalhes da denúncia</h1><span></span>
+      </header>
+      <div class="screen-scroll reports-content">
+        <div class="detail-photo"><img id="d-photo" alt=""><span>Enviada</span></div>
+        <span class="eyebrow">Denúncia registrada</span><h2 class="big" id="d-title"></h2>
+        <div class="meta">
+          <div><svg class="icon" width="20" height="20"><use href="#i-location"/></svg><span><small>Local da denúncia</small><b id="d-loc"></b></span></div>
+          <div><svg class="icon" width="20" height="20"><use href="#i-camera"/></svg><span><small>Data do envio</small><b id="d-date"></b></span></div>
+        </div>
+        <div class="note"><b>Descrição</b><p id="d-desc"></p></div>
+      </div>
+    </section>
+
+    <!-- MENU LATERAL (abre pelos três traços ou pelo avatar) -->
+    <div class="drawer-layer" id="drawer-layer" hidden>
+      <button class="drawer-scrim" id="drawer-scrim" type="button" aria-label="Fechar menu" tabindex="-1"></button>
+      <aside class="drawer" aria-label="Menu principal">
+        <div class="drawer-head">
+          <div class="dlogo"><div class="dlogo-mark"><img src="cone.png" alt=""></div><strong>ALERTA+</strong></div>
+          <button class="icon-button" type="button" id="menu-close" aria-label="Fechar menu"><svg class="icon" width="24" height="24"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="pcard"><div class="pavatar" data-user-initial>R</div><div><b data-user-name>Rafael Souza</b><span data-user-email>rafael@email.com</span></div></div>
+        <nav>
+          <button type="button" class="dnav" data-go="home"><svg class="icon" width="24" height="24"><use href="#i-camera"/></svg><span><b>Denúncia</b><small>Registre um problema na via</small></span><svg class="icon" width="18" height="18"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="dnav" data-go="map"><svg class="icon" width="24" height="24"><use href="#i-map"/></svg><span><b>Mapa perto de você</b><small>Ocorrências na sua região</small></span><svg class="icon" width="18" height="18"><use href="#i-chevron"/></svg></button>
+          <button type="button" class="dnav" data-go="profile"><svg class="icon" width="24" height="24"><use href="#i-user"/></svg><span><b>Minha conta</b><small>Dados e preferências</small></span><svg class="icon" width="18" height="18"><use href="#i-chevron"/></svg></button>
+        </nav>
+        <button class="logout" type="button" id="logout">Sair da conta</button>
+        <small class="version">ALERTA+ • versão 1.0</small>
+      </aside>
+    </div>
+
+    <p class="toast" id="toast" role="status" aria-live="polite"></p>
+  </main>
+
+  <!-- AVISO PARA COMPUTADOR: só aparece quando o dispositivo usa mouse (ver script.js). No celular nunca aparece. -->
+  <div class="desktop-notice" id="desktop-notice" role="alert" hidden>
+    <svg class="icon" width="30" height="30"><use href="#i-phone"/></svg>
+    <div><strong>Use o ALERTA+ no celular</strong><p>O aplicativo foi feito para o celular. Para a melhor experiência (e para a câmera funcionar), abra este endereço no seu telefone.</p></div>
+    <button type="button" id="notice-close">Entendi</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
